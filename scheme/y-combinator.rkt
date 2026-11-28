@@ -161,3 +161,68 @@
             )
             )
            ))
+
+(define sum-nn (λ(n)
+                 (cond
+                   ((zero? n) 0)
+                   (else (+ n (sum-nn (sub1 n))))
+                   )
+                 ))
+
+(define sum-nn-1 (λ(next)
+                  (λ(n)
+                    (cond
+                      ((zero? n) 0)
+                      (else (+ n ((next next) (sub1 n))))
+                    )
+                  )
+                )
+  )
+
+(define sum-nn-2 (λ(next)
+                   (λ(recur)
+                    (λ(n)
+                      (cond
+                        ((zero? n) 0)
+                        (else (+ n (recur (sub1 n))))
+                      )
+                    )
+                   )(λ(n) ((next next) n))
+                )
+  )
+
+(define logique
+  (λ(recur)
+    (λ(n)
+      (cond
+        ((zero? n) 0)
+        (else (+ n (recur (sub1 n))))
+      )
+    )
+   )
+)
+
+(define sum-nn-3 (λ(next)
+                   (logique (λ(n) ((next next) n)))
+                )
+  )
+
+(define xxx (λ(logic)
+                (let ((sum-nn-3 (λ(next)
+                                  (logic (λ(n) ((next next) n)))
+                                )
+                     ))
+                  (sum-nn-3 sum-nn-3)
+                )
+            )
+)
+
+(define y-combo (λ(logic)
+                (let ((recur (λ(next)
+                                  (logic (λ(n) ((next next) n)))
+                                )
+                     ))
+                  (recur recur)
+                )
+            )
+)

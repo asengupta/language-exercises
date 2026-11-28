@@ -580,3 +580,97 @@
                                 )
                           ))
 
+(define add-cc
+  (λ(lhs rhs next)
+    (next (+ lhs rhs))
+    )
+  )
+
+(define sum-n 
+    (λ(n) 
+        (cond 
+            ((zero? n) 0) 
+            (else ((+. n) (sum-n (sub1 n))))
+        )
+    )
+)
+
+(define sum-n-cc
+  (λ(n next)
+    (cond
+      ((zero? n) (next 0))
+      (else
+        (sum-n-cc (sub1 n)
+              (λ(running-total)
+                (next (+ n running-total))
+                )
+              )
+      )
+    )
+  )
+)
+
+(define +.
+  (λ(lhs)
+    (λ(rhs)
+      (+ lhs rhs)
+    )
+  )
+)
+
+
+(define add-n-cc
+  (λ(lhs)
+    (λ(next)
+      (λ(rhs)
+        (next (+ lhs rhs))
+      )
+    )
+  )
+)
+
+(define add-1-cc (add-n-cc 1))
+(define add-2-cc (add-n-cc 2))
+(define add-3-cc (add-n-cc 3))
+
+(define shift-pair
+  (λ(ls)
+    (cond
+      (build (first (first ls)) (build (second (first ls)) (second ls)))
+    )
+  )
+)
+
+(define length*
+  (λ(p)
+    (cond
+      ((atom? p) 1)
+      (else (+ (length* (car p)) (length* (cdr p))))
+      )
+    )
+  )
+
+(define lookup-in-entry
+  (λ(entry name not-found)
+      (cond
+        ((null? (first entry)) (not-found name))
+        ((eq? (car (first entry)) name) (car (second entry)))
+        (else (lookup-in-entry (build (cdr (first entry)) (cdr (second entry))) name not-found))
+        )
+      )
+  )
+
+(define lookup-in-table
+  (λ(name table table-f)
+    (cond
+      ((null? table) (table-f name))
+      ((lookup-in-entry (car table) name
+                        (λ(name)
+                          (lookup-in-table name (cdr table table-f))
+                          )
+                        ))
+      )
+    )
+  )
+
+
