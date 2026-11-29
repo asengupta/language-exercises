@@ -92,3 +92,62 @@
     )
   )
 )
+
+(define member-letrec?
+  (λ(a)
+    (letrec
+      ((yes? (λ(ls)
+               (cond
+                 ((null? ls) #f)
+                 ((eq? a (car ls)) #t)
+                 (else (yes? (cdr ls)))
+               )
+             )
+      )) yes?
+    )
+  )
+)
+
+(define union
+  (λ(set1 set2)
+    (cond
+      ((null? set1) set2)
+      (((member-letrec? (car set1)) set2) (union (cdr set1) set2))
+      (else (cons (car set1) (union (cdr set1) set2)))
+    )
+  )
+)
+
+(define union-letrec
+  (λ(set2)
+    (letrec
+      (
+       (uni
+         (λ(set1)
+          (cond
+            ((null? set1) set2)
+            (((mamber? (car set1)) set2) (union (cdr set1) set2))
+            (else (cons (car set1) (union (cdr set1) set2)))
+          )
+         )
+       )
+       (mamber?
+         (λ(a)
+           (letrec
+             ((M?
+              (λ(ls)
+               (cond
+                 ((null? ls) #f)
+                 ((eq? a (car ls)) #t)
+                 (else (M? (cdr ls)))
+               )
+              )
+             )) M?
+           )
+         )
+       )
+      ) uni
+    )
+  )
+)
+
