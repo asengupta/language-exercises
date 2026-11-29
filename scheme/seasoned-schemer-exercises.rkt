@@ -1,0 +1,94 @@
+#lang racket
+
+(define atom? (λ (x) (not (or (pair? x) (null? x)))))
+
+(define member?
+  (λ(a ls)
+    (cond
+      ((null? ls) #f)
+      (else (or (eq? a (car ls)) (member? a (cdr ls))))
+    )
+  )
+)
+
+(define two-in-a-row
+  (λ(ls)
+    (cond
+      ((or (null? ls) (null? (cdr ls))) #f)
+      ((eq? (car ls) (car (cdr ls))) #t)
+      (else (two-in-a-row (cdr ls)))
+    )
+  )
+)
+
+(define is-first-b?
+  (λ(head tail continue)
+    (cond
+      ((null? tail) #f)
+      (else (or (eq? head (car tail)) (continue tail)))
+    )
+  )
+)
+(define two-in-a-row-2
+  (λ(ls)
+    (cond
+      ((null? ls) #f)
+      (else (is-first-b? (car ls) (cdr ls) two-in-a-row-2))
+    )
+  )
+)
+
+(define two-in-a-row-c
+  (λ(a ls)
+    (cond
+      ((null? ls) #f)
+      ((eq? (car ls) a) #t)
+      (else (two-in-a-row-c (car ls) (cdr ls)))
+    )
+  )
+)
+
+(define two-in-a-row-final
+  (λ(ls)
+    (cond
+      ((null? ls) #f)
+      (else (two-in-a-row-c (car ls) (cdr ls)))
+    )
+  )
+)
+
+(define sum-of-prefixes-internal
+  (λ(acc ls)
+    (cond
+      ((null? ls) '())
+      (else (cons (+ acc (car ls)) (sum-of-prefixes-internal (+ acc (car ls)) (cdr ls))))
+    )
+  )
+)
+
+(define sum-of-prefixes
+  (λ(ls)
+    (cond
+      ((null? ls) '())
+      (else (sum-of-prefixes-internal 0 ls))
+    )
+  )
+)
+
+(define find-by-index
+  (λ(index ls)
+    (cond
+      ((zero? index) (car ls))
+      (else (find-by-index (sub1 index) (cdr ls)))
+    )
+  )
+)
+
+(define scramble
+  (λ(ls so-far-reversed)
+    (cond
+      ((null? ls) '())
+      (else (cons (find-by-index (sub1 (car ls)) (cons (car ls) so-far-reversed)) (scramble (cdr ls) (cons (car ls) so-far-reversed))))
+    )
+  )
+)
