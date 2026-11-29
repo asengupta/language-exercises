@@ -151,3 +151,24 @@
   )
 )
 
+(define two-in-a-row-letrec
+                    (λ (lst)
+                      (letrec
+                      (
+                       (
+                         B (λ (preceding lst)
+                             (cond
+                             ((null? lst) #f)
+                             ((eq? preceding (car lst)) #t)
+                             (else (B (car lst) (cdr lst)))
+                             )
+                           )
+                       )) 
+                       (cond
+                         ((null? lst) #f)
+                         (else (B (car lst) (cdr lst)))
+                         )
+                       )
+                    )
+)
+
