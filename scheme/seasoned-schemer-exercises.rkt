@@ -1,4 +1,5 @@
 #lang racket
+(require racket/trace)
 
 (define atom? (λ (x) (not (or (pair? x) (null? x)))))
 
@@ -171,4 +172,90 @@
                        )
                     )
 )
+
+(define intersect
+  (λ(set1 set2)
+    (cond
+      ((null? set1) '())
+      ((member? (car set1) set2) (cons (car set1) (intersect (cdr set1) set2)))
+      (else (intersect (cdr set1) set2))
+    )))
+
+(define intersect-letrec
+  (λ(set2)
+    (letrec ((L
+              (λ(set1)
+                (cond
+                  ((null? set1) '())
+                  ((member? (car set1) set2) (cons (car set1) (intersect (cdr set1) set2)))
+                  (else (intersect (cdr set1) set2))
+                )))) L)))
+
+(define intersectall-letrec
+  (letrec ((I
+    (λ(intersection sets)
+      (cond
+        ((null? sets) intersection)
+        (else (I ((intersect-letrec intersection) (car sets)) (cdr sets)))
+      )
+    )))
+      (λ(sets)
+       (cond
+         ((null? sets) '())
+         (else (I (car sets) (cdr sets)))
+         ))
+    )
+  )
+
+(define rember-letrec
+  (λ(a)
+    (let/cc esc
+      (letrec ((R
+                  (λ(ls)
+                    (cond
+                      ((null? ls) '())
+                      ((eq? (car ls) a) (cdr ls))
+                      (else (cons (car ls) (R (cdr ls))))
+                      )
+                    )
+                )) R)
+      )
+    )
+  )
+
+(define rember-beyond-first
+  (λ(a)
+    (let/cc esc
+      (letrec ((R
+                  (λ(ls)
+                    (cond
+                      ((null? ls) '())
+                      ((eq? (car ls) a) '())
+                      (else (cons (car ls) (R (cdr ls))))
+                      )
+                    )
+                )) R)
+      )
+    )
+  )
+
+(define rember-upto-last
+  (λ(a)
+    (λ(ls)
+      (let/cc esc
+        (letrec ((R
+                    (λ(remaining)
+                      (cond
+                        ((null? remaining) '())
+                        ((eq? (car remaining) a) (esc (R (cdr remaining))))
+                        (else (cons (car remaining) (R (cdr remaining))))
+                        )
+                      )
+                  )) (R ls))
+        )
+      )
+    )
+  )
+
+;;(trace rember-upto-last)
 
