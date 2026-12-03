@@ -258,4 +258,95 @@
   )
 
 ;;(trace rember-upto-last)
+(define leftmost
+  (λ(lst)
+    (cond
+      ((null? lst) '())
+      ((atom? (car lst)) (car lst))
+      (else
+        (let ((lftmst (leftmost (car lst))))
+          (cond
+            ((atom? lftmst) lftmst)
+            (else (leftmost (cdr lst)))
+            )
+          )
+        )
+      )
+    )
+  )
 
+(trace leftmost)
+
+(define eqlist?
+  (λ(lhs rhs)
+    (cond
+      ((and (null? lhs) (null? rhs)) #t)
+      ((or (null? lhs) (null? rhs)) #f)
+      ((and (atom? (car lhs)) (atom? (car rhs))) (and (eq? (car lhs) (car rhs)) (eqlist? (cdr lhs) (cdr rhs))))
+      ((and (not (atom? (car lhs))) (not (atom? (car rhs)))) (and (eqlist? (car lhs) (car rhs)) (eqlist? (cdr lhs) (cdr rhs))))
+      (else #f)
+      )
+    )
+  )
+
+(define rember1-cc*
+  (λ(a all)
+    (letrec ((R
+      (λ(oh lst)
+        (cond
+          ((null? lst) (oh 'no))
+          ((atom? (car lst))
+           (cond
+             ((eq? a (car lst)) (cdr lst))
+             (else (cons (car lst) (R oh (cdr lst))))
+             )
+           )
+          (else 
+            (let ((rembered-car (let/cc oh2 (R oh2 (car lst)))))
+              (cond
+                ((atom? rembered-car) (cons (car lst) (R oh (cdr lst))))
+                (else (cons rembered-car (cdr lst)))
+              )
+            )
+          )
+        )
+      ))) (let ((r (let/cc starthi (R starthi all))))
+            (if (atom? r) all r)
+          )
+    )
+  )
+)
+
+(define depth*
+  (λ(lst)
+    (cond
+      ((null? lst) 1)
+      ((atom? (car lst)) (depth* (cdr lst)))
+      (else (max (add1 (depth* (car lst))) (depth* (cdr lst))))
+    )
+  )
+)
+
+(define max (λ(lhs rhs) (if (> lhs rhs) lhs rhs)))
+(define leftmost-cc-rec
+  (λ(all)
+    (let/cc escape
+      (letrec ((A 
+        (λ(lst)
+          (cond
+            ((null? lst) '())
+            ((atom? (car lst)) (escape (car lst)))
+            (else
+              (let ((lftmst (A (car lst))))
+                (cond
+                  ((atom? lftmst) (escape lftmst))
+                  (else (A (cdr lst)))
+                )
+              )
+            )
+          )
+        )
+      )) (A all))
+    )
+  )
+)
