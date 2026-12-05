@@ -350,3 +350,12 @@
     )
   )
 )
+
+(define append
+  (λ(a ls)
+    (cond
+      ((null? ls) (cons a '()))
+      (else (cons (car ls) (append a (cdr ls))))
+      )
+    )
+  )

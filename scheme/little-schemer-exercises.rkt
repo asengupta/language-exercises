@@ -1,4 +1,6 @@
 #lang racket
+(require racket/trace)
+
 (define atom? (λ (x) (not (pair? x))))
 (define mapu (λ (lst mapfn)
                (cond
@@ -673,4 +675,51 @@
     )
   )
 
+(define reverse-ls
+  (λ(ls)
+    (letrec ((R
+               (λ(ls reversed)
+                 (cond
+                   ((null? ls) reversed)
+                   (else (R (cdr ls) (cons (car ls) reversed)))
+                 )
+               )
+               )) (R ls '())
+    )
+  )
+)
+
+(define reverse-dlist
+  (λ(ls)
+    (cond
+      ((null? ls) (λ(tail) tail))
+      (else (λ(tail) ((reverse-dlist (cdr ls)) (cons (car ls) tail))))
+    )
+  )
+)
+
+(define same-order-dlist
+  (λ(ls)
+    (cond
+      ((null? ls) (λ(tail) tail))
+      (else (λ(tail) (cons (car ls) ((same-order-dlist (cdr ls)) tail))))
+    )
+  )
+)
+
+(define double-n-cc-forward-order
+  (λ(ls f)
+    (cond
+      ((null? ls) (λ(so-far) (f (so-far '()))))
+      (else
+        (let ((hole (double-n-cc-forward-order (cdr ls) f)))
+          (λ(so-far)
+            (printf "Computed: ~a\n" (* (car ls) 2))
+            (hole (λ(tail) (so-far (cons (* (car ls) 2) tail))))))
+      )
+    )
+  )
+)
+
+(trace double-n-cc-forward-order)
 
