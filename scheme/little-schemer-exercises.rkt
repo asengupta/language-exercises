@@ -723,3 +723,23 @@
 
 (trace double-n-cc-forward-order)
 
+(define double-forward-cc
+  (λ(ls f)
+    (cond
+      ((null? ls) (λ(so-far) (f (so-far '()))))
+      (else
+        (let ((hole (double-forward-cc (cdr ls) f)
+             ))
+          (λ(so-far)
+            (printf "Computing...~a\n" (car ls))
+            (hole
+              (λ(tail)
+                (so-far (cons (* 2 (car ls)) tail))
+              )
+            )
+          )
+        )
+      )
+    )
+  )
+)
