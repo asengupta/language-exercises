@@ -55,3 +55,32 @@
     )
   )
 )
+
+(define mk-ctr
+  (λ(c)
+    (λ() (cons c (mk-ctr (add1 c))))
+  )
+)
+
+(define unit-ctr
+  (λ(c)
+    (cons '() c)
+  )
+)
+
+(define ctr-step
+  (λ(c)
+    (cons (cons c '()) (add1 c))
+  )
+)
+
+(define bind-st
+  (λ(step)
+    (λ(prev-state)
+      (let ((current-state (step (cdr prev-state))))
+        (cons (cons (car (car current-state)) (car prev-state)) (cdr current-state))
+      )
+    )
+  )
+)
+
