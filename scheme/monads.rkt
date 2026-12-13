@@ -84,3 +84,44 @@
   )
 )
 
+(define withdraw
+  (λ(amount)
+    (λ(state)
+      (cons (- (car state) amount) (format "withdrew ~a" amount))
+    )
+  )
+)
+
+(define bank-bind
+  (λ(current-step next-strategy)
+    (λ(state)
+      (let ((current-state (current-step state)))
+        ;; (printf "current-state is ~a\n" current-state)
+        ((next-strategy (cdr current-state)) current-state)
+      )
+    )
+  )
+)
+
+(define four-withdrawals
+  (bank-bind (withdraw 100)
+             (λ(prev-step-status-1)
+               (bank-bind (withdraw 200)
+                          (λ(prev-step-status-2)
+                            (bank-bind (withdraw 300)
+                                       (λ(prev-step-status-3)
+                                         (bank-bind (withdraw 400)
+                                                    (λ(prev-step-status-4) bank-unit)
+                                         )
+                                       )
+                            )
+                          )
+               )
+             )
+  )
+)
+
+(define bank-unit
+  (λ(state) state)
+)
+
