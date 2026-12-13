@@ -3,28 +3,30 @@
 
 (define dbl-logged
   (λ(n)
-    (cons (* 2 n) (λ(t) (cons 'doubled t)))
+    (cons (* 2 n) (cons (λ(t) (cons 'doubled t)) '()))
   )
 )
 
 
 (define add1-logged
   (λ(n)
-    (cons (add1 n) (λ(t) (cons 'added-1 t)))
+    (cons (add1 n) (cons (λ(t) (cons 'added-1 t)) '()))
   )
 )
 
 (define return
   (λ(n)
-    (cons n (λ(t) t))
+    (cons n (cons (λ(t) t) '()))
   )
 )
 
+;; (define a (car (cdr ((compose (bind add1-logged) (bind dbl-logged)) (return 5)))))
+;; (a '())
 (define bind
   (λ(step)
     (λ(wrapped)
       (let ((r (step (car wrapped))))
-        (cons (car r) (λ(t) ((cdr wrapped) ((cdr r) t))))
+        (cons (car r) (cons (λ(t) ((car (cdr wrapped)) ((car (cdr r)) t))) '()))
       )
     )
   )
@@ -33,9 +35,10 @@
 (define add (curry +))
 
 (define Box
-  (λ(x) (cons x (λ(t) (cons (format "Original value is ~a" x) t))))
+  (λ(x) (cons x (cons (λ(t) (cons (format "Original value is ~a" x) t)) '())))
 )
 
+;; ((car (cdr ((fmap (lambda(n) (* n 2))) (Box 5)))) '())
 (define fmap
   (λ(f)
     (λ(b)
@@ -44,10 +47,11 @@
   )
 )
 
+;; ((car (cdr ((applicative ((fmap add) (Box 5))) (Box 10)))) '())
 (define applicative
   (λ(boxed-fn)
     (λ(box)
-      (cons ((car boxed-fn) (car box)) (λ(t) ((cdr boxed-fn) ((cdr box) t))))
+      (cons ((car boxed-fn) (car box)) (cons (λ(t) ((car (cdr boxed-fn)) ((car (cdr box)) t))) '()))
     )
   )
 )

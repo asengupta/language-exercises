@@ -29,3 +29,16 @@ foldCPS::(Int->Int->Int)->(Int->r)->[Int]->Int->r
 foldCPS fold next [] seed = (next seed)
 foldCPS fold next (x:xs) seed = foldCPS fold (\remaining -> next (fold x remaining)) xs seed
 
+data Shape = Circle Double | Rectangle Double Double
+area::Shape->Double
+area (Circle r) = 3.1415927 * r * r
+area (Rectangle l b) = l * b
+
+isGreaterThanSeven::Int->String
+isGreaterThanSeven n = if n > 7 then "Greater than 7" else "Not greater than 7"
+
+numberBand::Int->String
+numberBand n
+  | (n < 0) = "Less than zero"
+  | (n == 0) = "Equal to zero"
+  | otherwise = "Greater than zero"
