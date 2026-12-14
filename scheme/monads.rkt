@@ -125,3 +125,42 @@
   (λ(state) state)
 )
 
+(define balance-operator
+  (λ(balance-state)
+    (λ(delta)
+      (delta balance-state)
+    )
+  )
+)
+
+(define withdraw-upto
+  (λ(max-amount)
+    (λ(balance-state)
+      (cond
+        ((< (car balance-state) max-amount) 
+         (balance-operator (cons 0 (format "Withdrew all of ~a when trying to withdraw upto ~a" (car balance-state) (max-amount)))))
+      )
+    )
+  )
+)
+
+(define deposit
+  (λ(amount)
+    (λ(balance-state)
+      (let ((new-balance-state (cons (+ (car balance-state) amount) (format "Amount deposited was ~a" amount))))
+        (printf "New balance is ~a. ~a\n" (car new-balance-state) (cdr new-balance-state))
+        (balance-operator new-balance-state)
+      )
+    )
+  )
+)
+
+(define balance-bind
+  (λ(balance-op)
+    (λ(delta)
+      (let (( new-operator (balance-op delta) ))
+        new-operator
+      )
+    )
+  )
+)
