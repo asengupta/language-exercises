@@ -1,6 +1,8 @@
 #lang racket
 (require racket/trace)
 
+(define atom? (λ (x) (not (or (pair? x) (null? x)))))
+
 (define dbl-logged
   (λ(n)
     (cons (* 2 n) (cons (λ(t) (cons 'doubled t)) '()))
@@ -213,5 +215,28 @@
       (delta balance-state)
     )
   )
+)
+
+(define just (λ(x) (cons 'just x)))
+(define nothing 'nothing)
+
+(define maybe-bind
+  (λ(lhs)
+    (λ(rhs)
+      (cond
+        ((atom? rhs) nothing)
+        ((atom? lhs) nothing)
+        (else ((cdr lhs) (cdr rhs)))
+      )
+    )
+  )
+)
+
+(define maybe-add
+  (just (λ(lhs)
+    (just (λ(rhs)
+            (just (+ lhs rhs))
+          ))
+  ))
 )
 
