@@ -224,8 +224,7 @@
   (λ(lhs)
     (λ(rhs)
       (cond
-        ((atom? rhs) nothing)
-        ((atom? lhs) nothing)
+        ((or (atom? lhs) (atom? rhs)) nothing)
         (else ((cdr lhs) (cdr rhs)))
       )
     )
@@ -240,3 +239,5 @@
   ))
 )
 
+(define result (λ(r) (cons 'result r)))
+(define error (λ(err) (cons 'error err)))
