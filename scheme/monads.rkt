@@ -241,3 +241,23 @@
 
 (define result (λ(r) (cons 'result r)))
 (define error (λ(err) (cons 'error err)))
+
+(define nothing-if-negative
+  (λ(n)
+    (if (< n 0) nothing (just n))
+  )
+)
+
+(define console-maybe
+  (λ(n)
+    (printf "Got ~a\n" n)
+    (just n)
+  )
+)
+
+(define bindm
+  (λ(maybe whats-next)
+    (if (atom? maybe) nothing (whats-next (cdr maybe)))
+  )
+)
+

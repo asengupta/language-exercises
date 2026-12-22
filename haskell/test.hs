@@ -42,3 +42,34 @@ numberBand n
   | (n < 0) = "Less than zero"
   | (n == 0) = "Equal to zero"
   | otherwise = "Greater than zero"
+
+newtype MyST s a = ST (s -> [(a, s)])
+app (ST fn) state = fn state
+
+instance Functor (MyST s) where
+  fmap g (ST fn) = ST (\inp -> case (fn inp) of
+                              [] -> []
+                              [(v, s')] -> [(g v, s')]
+                      )
+someST2 = ST (\s -> case s of
+                      0 -> []
+                      _ -> [(s, s-1)])
+dblDec = (\x -> x * 2) <$> someST2
+
+manyST st = alternative (pure (:) <*> st <*> manyST st) (pure [])
+
+instance Applicative (MyST s) where
+  pure x = ST (\s -> [(x, s)])
+  sf <*> sx = ST(\inp -> case (app sf inp) of
+                      [] -> []
+                      [(fv, fs)] -> app (fv <$> sx) fs
+                      -- [(fv, fs)] -> []
+      )
+
+alternative::(MyST s a) -> (MyST s a) -> (MyST s a)
+alternative lhs rhs = ST (\inp ->
+                              case (app lhs inp) of
+                                [] -> app rhs inp
+                                res -> res
+                         )
+
