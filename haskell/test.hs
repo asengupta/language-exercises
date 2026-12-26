@@ -1,3 +1,4 @@
+import Foreign (allocaArray0)
 add :: Int -> Int -> Int
 add x y = x + y
 
@@ -72,4 +73,61 @@ alternative lhs rhs = ST (\inp ->
                                 [] -> app rhs inp
                                 res -> res
                          )
+
+data MyOutcome t = MySuccess t | MyFailure String
+  deriving Show
+
+data Person = Person String Int deriving Show
+
+type ValidationST t = [String] -> (MyOutcome t, [String])
+checkName::String -> ValidationST String
+checkName name = \log -> case name of
+                          "" -> (MyFailure "name cannot be empty", log ++ ["name cannot be empty"])
+                          name -> (MySuccess name, log)
+
+checkAge::Int -> ValidationST Int
+checkAge age log
+                | age < 18 = (MyFailure "Cannot be less than 18", log ++ ["cannot be less than 18"])
+                | otherwise = (MySuccess age, log)
+purePerson p = \x -> (MySuccess p, x)
+
+infixl 4 <%>
+(<%>)::ValidationST (attrRight -> attrFinal) -> ValidationST attrRight -> ValidationST attrFinal
+stp <%> stx = (\log -> let (vp, sp) = stp log
+                           (vx, sx) = stx sp in
+                                          case (vp, vx) of
+                                            (MySuccess f, MySuccess x) -> (MySuccess (f x), sx)
+                                            (MyFailure f, MySuccess _) -> (MyFailure f, sx)
+                                            (MySuccess _, MyFailure f) -> (MyFailure f, sx)
+                                            (MyFailure _, MyFailure f) -> (MyFailure f, sx)
+                           )
+
+o = purePerson Person <%> checkName "Mojo" <%> checkAge 10
+
+fmapST g st = \s -> let (stv, sts) = st s
+                    in (g stv, sts)
+
+deposit amt = \bal -> (["Deposited"], bal + amt)
+f = fmapST (++) (deposit 300)
+
+data MyPoint = MyPoint Int Int deriving Show
+distance (MyPoint x1 y1) (MyPoint x2 y2) = (x1 - x2) ^ 2  + (y1 - y2)  ^ 2
+
+dstPairs c = map (\p -> (p, distance c p))
+minimumByDistance [] = Nothing
+minimumByDistance points = Just (foldl (\(pl, dl) (pr, dr) -> if dl < dr then (pl, dl) else (pr, dr)) (head points) (tail points))
+
+foldlCPS::(b -> a -> b) -> [a] -> (b -> b) -> (b -> b)
+foldlCPS f [] core = core
+foldlCPS f (x:xs) core = let hole = foldlCPS f xs core in
+                                    \acc -> hole (f acc x)
+
+foldlCPS2 f = foldr (\x hole -> \acc -> hole (f acc x))
+
+foldlCPSRefactor::(b -> a -> b) -> [a] -> b -> b
+foldlCPSRefactor f [] core = core
+foldlCPSRefactor f (x:xs) core = let hole = foldlCPSRefactor f xs core
+                                     h = x in
+                                        (f hole h)
+folderol f = foldlCPSRefactor (\rest current -> \acc -> rest (f acc current))
 
