@@ -1,4 +1,3 @@
-import Foreign (allocaArray0)
 add :: Int -> Int -> Int
 add x y = x + y
 
