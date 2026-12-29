@@ -1,3 +1,6 @@
+{-# LANGUAGE GADTs #-}
+import Text.XHtml (p)
+
 add :: Int -> Int -> Int
 add x y = x + y
 
@@ -129,4 +132,46 @@ foldlCPSRefactor f (x:xs) core = let hole = foldlCPSRefactor f xs core
                                      h = x in
                                         (f hole h)
 folderol f = foldlCPSRefactor (\rest current -> \acc -> rest (f acc current))
+
+data Lmao a
+  where
+    AType::String -> Lmao String
+    BType::Int -> String -> Lmao Int
+
+doSomething::Lmao a -> a
+doSomething (AType s) = s
+doSomething (BType i s) = i
+
+data Committed
+data Uncommitted
+data Cancelled
+data Authorised
+data PendingAuthorisation
+data AuthorisationDenied
+data Failed
+data Refunded
+data Succeeded
+data AuthorisationSucceeded
+
+class Refundable p
+instance Refundable Succeeded
+instance Refundable Failed
+
+data PaymentState p
+  where
+    Initiate::PaymentState Uncommitted
+    Commit:: PaymentState Uncommitted -> PaymentState Committed
+    Authorise:: PaymentState Committed -> PaymentState PendingAuthorisation
+    DeclineAuth:: PaymentState PendingAuthorisation -> PaymentState AuthorisationDenied
+    Authorised:: PaymentState PendingAuthorisation -> PaymentState AuthorisationSucceeded
+    SucceedPayment:: PaymentState AuthorisationSucceeded -> PaymentState Succeeded
+    FailPayment:: PaymentState AuthorisationSucceeded -> PaymentState Failed
+    Refund:: Refundable r => PaymentState r -> PaymentState Refunded
+
+path = Authorise . Commit $ Initiate
+
+infixl 9 |>
+fLeft |> fRight = fRight . fLeft
+
+path2 = Commit |> Authorise $ Initiate
 
