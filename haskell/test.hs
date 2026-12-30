@@ -175,3 +175,7 @@ fLeft |> fRight = fRight . fLeft
 
 path2 = Commit |> Authorise $ Initiate
 
+doubleFirstN::(Ord a, Num a) => a -> [a]
+doubleFirstN 0 = []
+doubleFirstN n = n : doubleFirstN (n - 1)
+
