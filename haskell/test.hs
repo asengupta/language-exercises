@@ -1,5 +1,5 @@
-{-# LANGUAGE GADTs #-}
-import Text.XHtml (p)
+{-# LANGUAGE GADTs, KindSignatures #-}
+import Data.Kind (Type)
 
 add :: Int -> Int -> Int
 add x y = x + y
@@ -178,4 +178,34 @@ path2 = Commit |> Authorise $ Initiate
 doubleFirstN::(Ord a, Num a) => a -> [a]
 doubleFirstN 0 = []
 doubleFirstN n = n : doubleFirstN (n - 1)
+
+data SomeBox a where
+  SB::a -> SomeBox a
+  EmptyBox::SomeBox a
+    deriving Show
+
+instance Functor SomeBox where
+  fmap::(a -> b) -> SomeBox a -> SomeBox b
+  fmap g (SB x) = SB (g x)
+  fmap _ EmptyBox = EmptyBox
+
+instance Applicative SomeBox where
+  pure::a -> SomeBox a
+  pure x = SB x
+
+  (<*>)::SomeBox (a -> b) -> SomeBox a -> SomeBox b
+  (SB f) <*> (SB x) = SB (f x)
+
+class Applicative t => Alternate (t::Type -> Type) where
+  empty::t a
+  alternate::t a -> t a -> t a
+
+instance Alternate SomeBox where
+  empty = EmptyBox
+  alternate lhs rhs = case lhs of
+                        EmptyBox -> rhs
+                        _ -> lhs
+
+manyThings::Alternate m => m a -> m [a]
+manyThings thing = alternate (pure (:) <*> thing <*> manyThings thing) (pure [])
 
