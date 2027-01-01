@@ -32,3 +32,17 @@ promote (MkCitizen name) = MkCitizen name
 
 -- Type is unconstrained in engineeringBranch and yoe until passed into something which fixes the type
 z = MkEngineer "Mojo"
+
+data Vec a where
+  VecNil::Vec a
+  VecCons::a -> Vec a -> Vec a
+
+data VecBox (s::Vec a) where
+  VBox::VecBox s
+  EmptyBox::VecBox 'VecNil
+
+prepend::a -> VecBox ls -> (VecBox ('VecCons a ls))
+prepend x v = VBox
+
+c = prepend 10 (EmptyBox::VecBox 'VecNil)
+
