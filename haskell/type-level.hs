@@ -1,5 +1,6 @@
 {-# LANGUAGE DataKinds, GADTs, KindSignatures, TypeOperators, TypeFamilies, UndecidableInstances #-}
 import GHC.TypeLits (Nat, Symbol, type (<=), type (+))
+import Data.Kind (Type)
 
 data UnitType where
      Soldier::Nat -> UnitType
@@ -37,12 +38,13 @@ data Vec a where
   VecNil::Vec a
   VecCons::a -> Vec a -> Vec a
 
-data VecBox (s::Vec a) where
-  VBox::VecBox s
+data VecBox (s::Vec Type) where
+  -- LOL::a -> VecBox s -> VecBox ('VecCons a ) 
+  VBox::a -> VecBox ls -> VecBox ('VecCons a ls)
   EmptyBox::VecBox 'VecNil
 
 prepend::a -> VecBox ls -> (VecBox ('VecCons a ls))
-prepend x v = VBox
+prepend x v = VBox x v
 
-c = prepend 10 (EmptyBox::VecBox 'VecNil)
+c = prepend (10::Nat) (EmptyBox::VecBox 'VecNil)
 
