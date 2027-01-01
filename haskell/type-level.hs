@@ -1,4 +1,4 @@
-{-# LANGUAGE DataKinds, GADTs, KindSignatures, TypeOperators #-}
+{-# LANGUAGE DataKinds, GADTs, KindSignatures, TypeOperators, TypeFamilies, UndecidableInstances #-}
 import GHC.TypeLits (Nat, Symbol, type (<=), type (+))
 
 data UnitType where
@@ -9,16 +9,26 @@ data UnitType where
 data Unit (s::UnitType) where
   MkSoldier::String -> Unit ('Soldier strength)
   MkCitizen::String -> Unit ('Citizen name)
-  MkEngineer::String -> Unit ('Engineer engineeringBranch 40)
+  MkEngineer::String -> Unit ('Engineer engineeringBranch yoe)
 
 fight::(10 <= strength) => Unit ('Soldier strength) -> String
 fight s = "Fighting"
 
-x = fight (MkSoldier "John"::Unit ('Soldier 1))
+x = fight (MkSoldier "John"::Unit ('Soldier 100))
+y = fight (MkSoldier "Fred"::Unit ('Soldier 13))
 
 train::Unit ('Soldier str) -> Unit ('Soldier (str + 10))
 train (MkSoldier name) = MkSoldier name
--- type family TrainUp s (ut::'Soldier str) :: ('Soldier (str + 10)) where
-  -- TrainUp ('Soldier str) = 'Soldier (str + 10)
 
--- y = (TrainUp ('Soldier 20))
+type family TrainUp (ut::UnitType) :: UnitType where
+  TrainUp ('Soldier str) = 'Soldier (str + 10)
+  TrainUp ('Engineer branch yoe) = 'Engineer branch (yoe + 1)
+  TrainUp ('Citizen profession) = 'Citizen profession
+
+promote::Unit s -> Unit (TrainUp s)
+promote (MkSoldier name) = MkSoldier name
+promote (MkEngineer name) = MkEngineer name
+promote (MkCitizen name) = MkCitizen name
+
+-- Type is unconstrained in engineeringBranch and yoe until passed into something which fixes the type
+z = MkEngineer "Mojo"
