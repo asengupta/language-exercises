@@ -143,6 +143,7 @@ doSomething::Lmao a -> a
 doSomething (AType s) = s
 doSomething (BType i s) = i
 
+data PaymentLifecycleState where
 data Committed
 data Uncommitted
 data Cancelled
@@ -209,4 +210,7 @@ instance Alternate SomeBox where
 
 manyThings::Alternate m => m a -> m [a]
 manyThings thing = alternate (pure (:) <*> thing <*> manyThings thing) (pure [])
+
+manyMaybe::Applicative f => f a -> f [a] 
+manyMaybe x = pure (:) <*> x <*> manyMaybe x
 

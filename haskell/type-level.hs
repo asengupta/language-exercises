@@ -3,6 +3,7 @@ import GHC.TypeLits (Nat, Symbol, type (<=), type (+))
 import Data.Kind (Type)
 import Data.Type.Bool (If)
 import GHC.TypeLits (type (<=?), KnownNat, natVal)
+import GHC.Exts.Stack.Constants (offsetStgAtomicallyFrameResult)
 
 data UnitType where
      Soldier::Nat -> UnitType
@@ -87,6 +88,16 @@ class SomeTypeClass (s::Nat) where
 
 instance SomeTypeClass (s::Nat) where
   dbl _ = Wr
-  random x = let v = natVal x in
-            (if v == 10 then x else x)
+  -- Returning x as a very specific type, but t is dictated by the caller, so nothing stops the caller
+  -- from treating the result as Wrapper ('Nat 1000)
+  -- random x = let v = natVal x in
+            -- (if v == 10 then x else x)
+
+data MyBoxKind a where
+    MyBox::t -> MyBoxKind t
+
+data MyBoxWrapper (s::MyBoxKind n) where
+  MBW::MyBoxWrapper ('MyBox t)
+
+ddd = MBW::MyBoxWrapper ('MyBox (10))
 
