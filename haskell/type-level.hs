@@ -1,6 +1,8 @@
 {-# LANGUAGE DataKinds, GADTs, KindSignatures, TypeOperators, TypeFamilies, UndecidableInstances #-}
 import GHC.TypeLits (Nat, Symbol, type (<=), type (+))
 import Data.Kind (Type)
+import Data.Type.Bool (If)
+import GHC.TypeLits (type (<=?), KnownNat, natVal)
 
 data UnitType where
      Soldier::Nat -> UnitType
@@ -38,13 +40,53 @@ data Vec a where
   VecNil::Vec a
   VecCons::a -> Vec a -> Vec a
 
-data VecBox (s::Vec Type) where
-  -- LOL::a -> VecBox s -> VecBox ('VecCons a ) 
-  VBox::a -> VecBox ls -> VecBox ('VecCons a ls)
+data VecBox (s::Vec a) where
+  VBox::VecBox s
   EmptyBox::VecBox 'VecNil
 
 prepend::a -> VecBox ls -> (VecBox ('VecCons a ls))
-prepend x v = VBox x v
+prepend x v = VBox
+boxy = VBox::(VecBox ('VecCons 50 ('VecCons 60 ('VecCons 70 'VecNil))))
 
 c = prepend (10::Nat) (EmptyBox::VecBox 'VecNil)
+
+type family IsSorted (ls::Vec Nat) :: Bool where
+  IsSorted ('VecNil) = 'True
+  IsSorted ('VecCons e 'VecNil) = 'True
+  IsSorted ('VecCons left ('VecCons right rest)) = (If (left <=? right) (IsSorted ('VecCons right rest)) 'False)
+
+doOnlyWithSorted::IsSorted s ~ 'True => VecBox s -> VecBox s
+doOnlyWithSorted x = x
+
+lol = doOnlyWithSorted boxy 
+
+-- class TestTypeClass (t::Nat) where
+  -- dbl::Nat -> Nat
+
+data Wrapper (t::Nat) where
+  Wr::Wrapper n
+    deriving Show
+
+doubleNat::Wrapper n -> Wrapper (n + n)
+doubleNat x = Wr
+
+getNat::KnownNat n => Wrapper n -> Integer
+getNat x = natVal x
+v = Wr::Wrapper (10)
+vx = doubleNat v
+
+type family Dbl (x::Nat)::Nat where
+  Dbl n = n + n
+
+doubleNat2::Wrapper (s::Nat) -> Wrapper (Dbl s)
+doubleNat2 _ = Wr
+
+class SomeTypeClass (s::Nat) where
+  dbl::(KnownNat s) => Wrapper s -> Wrapper (s + s)
+  random::(KnownNat s) => Wrapper s -> Wrapper (t::Nat)
+
+instance SomeTypeClass (s::Nat) where
+  dbl _ = Wr
+  random x = let v = natVal x in
+            (if v == 10 then x else x)
 

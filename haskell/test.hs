@@ -1,5 +1,6 @@
 {-# LANGUAGE GADTs, KindSignatures #-}
 import Data.Kind (Type)
+import GHC.Internal.TypeLits (Nat)
 
 add :: Int -> Int -> Int
 add x y = x + y
